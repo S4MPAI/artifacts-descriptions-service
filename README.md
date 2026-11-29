@@ -1,1 +1,1 @@
-"# artifacts-descriptions-service" 
+# artifacts-descriptions-service
