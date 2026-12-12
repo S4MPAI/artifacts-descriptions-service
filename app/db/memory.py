@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from uuid import uuid4
 
@@ -44,7 +44,7 @@ class InMemoryMuseumRepository(
 
     # Exhibits
     def create_exhibit(self, data: ExhibitCreate) -> ExhibitRecord:
-        rec = ExhibitRecord(**data.__dict__, id=_new_id(), created_at=_now())
+        rec = ExhibitRecord(**asdict(data), id=_new_id(), created_at=_now())
         self.exhibits[rec.id] = rec
         return rec
 
@@ -53,7 +53,7 @@ class InMemoryMuseumRepository(
 
     # Photo groups
     def create_photo_group(self, data: PhotoGroupCreate) -> PhotoGroupRecord:
-        rec = PhotoGroupRecord(**data.__dict__, id=_new_id(), created_at=_now())
+        rec = PhotoGroupRecord(**asdict(data), id=_new_id(), created_at=_now())
         self.photo_groups[rec.id] = rec
         return rec
 
@@ -64,7 +64,7 @@ class InMemoryMuseumRepository(
     def create_photos(self, items: list[PhotoCreate]) -> list[PhotoRecord]:
         records: list[PhotoRecord] = []
         for item in items:
-            rec = PhotoRecord(**item.__dict__, id=_new_id(), created_at=_now())
+            rec = PhotoRecord(**asdict(item), id=_new_id(), created_at=_now())
             records.append(rec)
             self.photos_by_group.setdefault(rec.group_id, []).append(rec)
         return records
@@ -74,7 +74,7 @@ class InMemoryMuseumRepository(
 
     # Descriptions
     def create_description(self, data: DescriptionCreate) -> DescriptionRecord:
-        rec = DescriptionRecord(**data.__dict__, id=_new_id(), created_at=_now())
+        rec = DescriptionRecord(**asdict(data), id=_new_id(), created_at=_now())
         self.descriptions[rec.id] = rec
         return rec
 
