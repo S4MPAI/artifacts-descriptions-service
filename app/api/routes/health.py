@@ -1,7 +1,7 @@
 from fastapi import APIRouter
 
 from app.api.schemas import HealthResponse
-from app.core.config import get_settings
+from app.core.deps import get_settings
 
 router = APIRouter(tags=["health"])
 

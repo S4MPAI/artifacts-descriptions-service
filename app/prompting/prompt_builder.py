@@ -1,25 +1,10 @@
-PROMPT_V1 = """Задача: составь заготовку музейного описания по фотографиям одного предмета.
-
-Вводные данные (используй строго эти):
-- Название/категория: {title}
-- Материал: {material}
-- Размеры: {dimensions}
-- Дополнительные примечания: {notes}
-
-Требования:
-1. Опиши форму, цвет(а), рисунки/узоры, конструкцию, повреждения, клейма, иные видимые особенности.
-2. Назови предмет и его основные элементы.
-3. Если виден образ — назови его.
-4. Материал указывай строго из вводных данных, не делай выводов по фото.
-5. Не датируй предмет, не описывай историю, не называй стиль.
-6. Если повреждений/клейм не видно — не пиши об их отсутствии.
-7. Стиль — официально-деловой. Длина — до 1000 символов.
-8. Опирайся только на то, что видно на фотографиях.
-"""
+from app.prompting.user_prompts import USER_PROMPT_V1
 
 
-def build_prompt(*, title: str, material: str, dimensions: str, notes: str | None = None) -> str:
-    return PROMPT_V1.format(
+def build_prompt(
+    *, title: str, material: str, dimensions: str, notes: str | None = None
+) -> str:
+    return USER_PROMPT_V1.format(
         title=title.strip(),
         material=material.strip(),
         dimensions=dimensions.strip(),

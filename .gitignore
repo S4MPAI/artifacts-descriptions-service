@@ -49,6 +49,7 @@ $RECYCLE.BIN/
 .directory
 .Trash-*
 .nfs*
+/libs/
 
 # Local app data
 data/uploads/

@@ -5,6 +5,22 @@ from typing import Protocol
 
 
 @dataclass(slots=True)
+class VisionClientSettings:
+    base_url: str
+    api_key: str
+    model_name: str
+    system_prompt: str
+    max_tokens: int
+    temperature: float
+
+
+@dataclass(slots=True)
+class PreparedImage:
+    mime_type: str
+    image_b64: str
+
+
+@dataclass(slots=True)
 class DescriptionGenerationRequest:
     """Provider-agnostic generation contract.
 
@@ -13,11 +29,7 @@ class DescriptionGenerationRequest:
     """
 
     prompt: str
-    images_b64: list[str]
-    title: str | None = None
-    material: str | None = None
-    dimensions: str | None = None
-    notes: str | None = None
+    prepared_images: list[PreparedImage]
     extra: dict[str, str] = field(default_factory=dict)
 
 
@@ -33,5 +45,6 @@ class VisionDescriptionClient(Protocol):
 
     model_name: str
 
-    def generate(self, request: DescriptionGenerationRequest) -> DescriptionGenerationResult:
-        ...
+    def generate(
+        self, request: DescriptionGenerationRequest
+    ) -> DescriptionGenerationResult: ...
