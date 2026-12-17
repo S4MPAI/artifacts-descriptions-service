@@ -1,5 +1,3 @@
-from functools import lru_cache
-
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -15,12 +13,11 @@ class Settings(BaseSettings):
 
     # External VLM settings (used later by real client)
     vlm_api_key: str | None = None
-    vlm_model: str = "gpt-4o-mini"
-    vlm_url: str = "https://api.openai.com/v1/chat/completions"
+    vlm_model: str = "Qwen3.5-9B"
+    vlm_url: str = "http://localhost:8000/v1/chat/completions"
+    vlm_max_tokens: int = 1024
+    vlm_temperature: float = 0.2
 
-    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
-
-
-@lru_cache
-def get_settings() -> Settings:
-    return Settings()
+    model_config = SettingsConfigDict(
+        env_file=".env", env_file_encoding="utf-8", extra="ignore"
+    )

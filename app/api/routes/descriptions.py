@@ -1,14 +1,10 @@
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 
 from app.api.schemas import DescriptionResponse
-from app.core.config import Settings, get_settings
+from app.core.deps import get_description_service
 from app.services.description_service import DescriptionService
 
 router = APIRouter(tags=["descriptions"])
-
-
-def get_description_service(settings: Settings = Depends(get_settings)) -> DescriptionService:
-    return DescriptionService(settings=settings)
 
 
 @router.post("/descriptions/generate", response_model=DescriptionResponse)
