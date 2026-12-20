@@ -153,6 +153,11 @@ class Description(Base):
     __tablename__ = "descriptions"
 
     id: Mapped[int] = mapped_column(primary_key=True)
+    exhibit_id: Mapped[int] = mapped_column(
+        ForeignKey("exhibits.id", ondelete="CASCADE"),
+        index=True,
+        nullable=False,
+    )
     group_id: Mapped[int] = mapped_column(
         ForeignKey("photo_groups.id", ondelete="CASCADE"), index=True, nullable=False
     )
@@ -167,6 +172,7 @@ class Description(Base):
         DateTime(timezone=True), default=_utcnow, nullable=False
     )
 
+    exhibit: Mapped["Exhibit"] = relationship()
     group: Mapped["PhotoGroup"] = relationship(back_populates="descriptions")
     prompt_version: Mapped[Optional["PromptVersion"]] = relationship()
     evaluations: Mapped[list["Evaluation"]] = relationship(
