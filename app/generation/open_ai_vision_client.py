@@ -28,7 +28,7 @@ class OpenAIVisionClient:
                     "type": "image_url",
                     "image_url": {
                         "url": f"data:{prepared_image.mime_type};base64,{prepared_image.image_b64}",
-                        "detail": "original",
+                        "detail": "auto",
                     },
                 }
             )
