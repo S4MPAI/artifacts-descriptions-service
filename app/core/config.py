@@ -12,9 +12,9 @@ class Settings(BaseSettings):
     storage_base_dir: str = "data/uploads"
 
     # External VLM settings (used later by real client)
-    vlm_api_key: str | None = None
+    vlm_api_key: str = "not-needed"
     vlm_model: str = "Qwen3.5-9B"
-    vlm_url: str = "http://localhost:8000/v1/chat/completions"
+    vlm_url: str = "http://localhost:8000/v1"
     vlm_max_tokens: int = 1024
     vlm_temperature: float = 0.2
 

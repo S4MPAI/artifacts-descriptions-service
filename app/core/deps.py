@@ -1,4 +1,5 @@
 ﻿from functools import lru_cache
+from typing import Annotated
 
 from fastapi import Depends
 
@@ -17,9 +18,8 @@ def get_settings() -> Settings:
 
 
 @lru_cache
-def get_vision_client_settings(
-    settings: Settings = Depends(get_settings),
-) -> VisionClientSettings:
+def _build_vision_client_settings() -> VisionClientSettings:
+    settings = get_settings()  # тоже закэширован
     return VisionClientSettings(
         base_url=settings.vlm_url,
         api_key=settings.vlm_api_key or "",
@@ -30,15 +30,23 @@ def get_vision_client_settings(
     )
 
 
+def get_vision_client_settings() -> VisionClientSettings:
+    return _build_vision_client_settings()
+
+
 @lru_cache
-def get_vision_client(
-    settings: VisionClientSettings = Depends(get_vision_client_settings),
-) -> OpenAIVisionClient:
-    return OpenAIVisionClient(settings)
+def _build_vision_client() -> OpenAIVisionClient:
+    return OpenAIVisionClient(get_vision_client_settings())
+
+
+def get_vision_client() -> OpenAIVisionClient:
+    return _build_vision_client()
 
 
 # 3. Storage
-def get_storage(settings: Settings = Depends(get_settings)) -> LocalFileStorage:
+def get_storage(
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> LocalFileStorage:
     return LocalFileStorage(base_dir=settings.storage_base_dir)
 
 
@@ -49,10 +57,10 @@ def get_repository() -> InMemoryMuseumRepository:
 
 # 5. DescriptionService
 def get_description_service(
-    settings: Settings = Depends(get_settings),
-    storage: LocalFileStorage = Depends(get_storage),
-    vision_client: OpenAIVisionClient = Depends(get_vision_client),
-    repository: InMemoryMuseumRepository = Depends(get_repository),
+    settings: Annotated[Settings, Depends(get_settings)],
+    storage: Annotated[LocalFileStorage, Depends(get_storage)],
+    vision_client: Annotated[OpenAIVisionClient, Depends(get_vision_client)],
+    repository: Annotated[InMemoryMuseumRepository, Depends(get_repository)],
 ) -> DescriptionService:
     return DescriptionService(
         settings=settings,
