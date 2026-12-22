@@ -13,7 +13,7 @@ from app.storage.base import FileMetadata, FileStorage
 from app.storage.local import LocalFileStorage
 from app.validation.images import validate_images
 from app.validation.text import run_all_checks
-from app.vision.preprocessing import prepare_images_as_base64
+from app.vision.preprocessing import prepare_images
 
 
 class DescriptionService:
@@ -51,7 +51,9 @@ class DescriptionService:
             max_upload_mb=self.settings.max_upload_mb,
         )
         if target_paths and len(target_paths) != len(photos):
-            raise ValueError("Количество путей сохранения должно совпадать с количеством фотографий.")
+            raise ValueError(
+                "Количество путей сохранения должно совпадать с количеством фотографий."
+            )
 
         # 1) Read files once, save originals via storage contract, then preprocess.
         images_bytes: list[bytes] = []
@@ -70,25 +72,26 @@ class DescriptionService:
             target_path = target_paths[idx] if target_paths else None
             from io import BytesIO
 
-            stored = self.storage.save(BytesIO(content), metadata, target_path=target_path)
+            stored = self.storage.save(
+                BytesIO(content), metadata, target_path=target_path
+            )
             stored_files.append(stored)
 
-        images_b64 = prepare_images_as_base64(images_bytes)
+        prepared_images = prepare_images(images_bytes)
 
         # 3) Build prompt and generate description via model contract
-        prompt = build_prompt(title=title, material=material, dimensions=dimensions, notes=notes)
+        prompt = build_prompt(
+            title=title, material=material, dimensions=dimensions, notes=notes
+        )
         generation = self.vision_client.generate(
-            DescriptionGenerationRequest(
-                prompt=prompt,
-                images_b64=images_b64,
-                title=title,
-                material=material,
-                dimensions=dimensions,
-                notes=notes,
-            )
+            DescriptionGenerationRequest(prompt=prompt, prepared_images=prepared_images)
         )
 
-        issues = run_all_checks(text=generation.text, material=material, max_len=self.settings.max_description_chars)
+        issues = run_all_checks(
+            text=generation.text,
+            material=material,
+            max_len=self.settings.max_description_chars,
+        )
 
         # 4) Persist metadata through DB contracts (in-memory implementation for now)
         group = self.repository.create_photo_group(
