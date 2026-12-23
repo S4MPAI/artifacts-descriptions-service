@@ -1,10 +1,17 @@
 from __future__ import annotations
 
+from io import BytesIO
+
 from fastapi import UploadFile
 
 from app.api.schemas import DescriptionResponse, ValidationResult
 from app.core.config import Settings
-from app.db.contracts import DescriptionCreate, PhotoCreate, PhotoGroupCreate
+from app.db.contracts import (
+    DescriptionCreate,
+    ExhibitCreate,
+    PhotoCreate,
+    PhotoGroupCreate,
+)
 from app.db.memory import InMemoryMuseumRepository
 from app.generation.base import DescriptionGenerationRequest, VisionDescriptionClient
 from app.generation.stub import StubVisionClient
@@ -25,12 +32,12 @@ class DescriptionService:
         *,
         storage: FileStorage | None = None,
         vision_client: VisionDescriptionClient | None = None,
-        repository: InMemoryMuseumRepository | None = None,
+        repository=None,
     ):
         self.settings = settings
         self.storage = storage or LocalFileStorage(base_dir=settings.storage_base_dir)
         self.vision_client = vision_client or StubVisionClient(model_name="stub-vision")
-        # Temporary in-memory repo until real DB repositories are implemented.
+        # Default keeps backward-compatible in-memory behavior.
         self.repository = repository or InMemoryMuseumRepository()
 
     async def generate_from_uploads(
@@ -79,7 +86,7 @@ class DescriptionService:
 
         prepared_images = prepare_images(images_bytes)
 
-        # 3) Build prompt and generate description via model contract
+        # 2) Build prompt and generate description via model contract
         prompt = build_prompt(
             title=title, material=material, dimensions=dimensions, notes=notes
         )
@@ -93,9 +100,22 @@ class DescriptionService:
             max_len=self.settings.max_description_chars,
         )
 
-        # 4) Persist metadata through DB contracts (in-memory implementation for now)
+        # 3) Ensure exhibit exists (SQLAlchemy repo requires real exhibit_id).
+        resolved_exhibit_id = exhibit_id
+        if not resolved_exhibit_id:
+            exhibit = self.repository.create_exhibit(
+                ExhibitCreate(
+                    title=title,
+                    material=material,
+                    dimensions=dimensions,
+                    notes=notes,
+                )
+            )
+            resolved_exhibit_id = exhibit.id
+
+        # 4) Persist metadata through DB contracts.
         group = self.repository.create_photo_group(
-            PhotoGroupCreate(exhibit_id=exhibit_id or "unassigned", source="api-upload")
+            PhotoGroupCreate(exhibit_id=resolved_exhibit_id, source="api-upload")
         )
         photo_records = self.repository.create_photos(
             [
@@ -134,7 +154,7 @@ class DescriptionService:
                 "dimensions": dimensions,
                 "notes": notes,
                 "photos_count": len(photos),
-                "exhibit_id": exhibit_id,
+                "exhibit_id": resolved_exhibit_id,
                 "group_id": group.id,
                 "description_id": description.id,
                 "stored_files": [

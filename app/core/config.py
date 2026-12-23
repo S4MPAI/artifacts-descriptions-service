@@ -11,6 +11,9 @@ class Settings(BaseSettings):
     max_description_chars: int = 1000
     storage_base_dir: str = "data/uploads"
 
+    # Database
+    database_url: str = "sqlite:///./data/app.db"
+
     # External VLM settings (used later by real client)
     vlm_api_key: str = "not-needed"
     vlm_model: str = "Qwen3.5-9B"
